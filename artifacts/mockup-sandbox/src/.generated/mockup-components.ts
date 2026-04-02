@@ -5,5 +5,8 @@ export const modules: ModuleMap = {
   "./components/mockups/promotoria/Incidencias.tsx": () => import("../components/mockups/promotoria/Incidencias.tsx"),
   "./components/mockups/promotoria/Login.tsx": () => import("../components/mockups/promotoria/Login.tsx"),
   "./components/mockups/promotoria/Relevamiento.tsx": () => import("../components/mockups/promotoria/Relevamiento.tsx"),
-  "./components/mockups/promotoria/RutaDelDia.tsx": () => import("../components/mockups/promotoria/RutaDelDia.tsx")
+  "./components/mockups/promotoria/RutaDelDia.tsx": () => import("../components/mockups/promotoria/RutaDelDia.tsx"),
+  "./components/mockups/pos-vinoteca/GestionMesas.tsx": () => import("../components/mockups/pos-vinoteca/GestionMesas.tsx"),
+  "./components/mockups/pos-vinoteca/PosPrincipal.tsx": () => import("../components/mockups/pos-vinoteca/PosPrincipal.tsx"),
+  "./components/mockups/pos-vinoteca/TableroDashboard.tsx": () => import("../components/mockups/pos-vinoteca/TableroDashboard.tsx")
 };
