@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "bvKZvKrni9a7kspL4Uv2Z"
+uri = "file://especificacion-pos-vinoteca.md"
+type = "text"
+title = "Especificación POS — Vinoteca"
