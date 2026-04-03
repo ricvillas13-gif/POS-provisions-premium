@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/pos-vinoteca/"
+title = "POS Vinoteca"
+version = "1.0.0"
+id = "artifacts/pos-vinoteca"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/pos-vinoteca/" ]
+localPort = 20597
+
+[services.development]
+run = "pnpm --filter @workspace/pos-vinoteca run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/pos-vinoteca", "run", "build" ]
+publicDir = "artifacts/pos-vinoteca/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20597"
+BASE_PATH = "/pos-vinoteca/"
