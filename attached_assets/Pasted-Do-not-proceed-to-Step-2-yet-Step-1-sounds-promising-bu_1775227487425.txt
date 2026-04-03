@@ -1,0 +1,52 @@
+Do not proceed to Step 2 yet.
+
+Step 1 sounds promising, but I need architectural clarification and the real technical deliverables before approving the next step.
+
+There are important concerns:
+
+1. You changed the architecture from the previously proposed Next.js/App Router direction into:
+   - separate API server
+   - separate React + Vite frontend
+   - monorepo artifacts
+   Explain clearly why this change was made and whether you recommend keeping it.
+   If you keep this architecture, explain its advantages and tradeoffs for this POS project.
+
+2. Authentication strategy became inconsistent.
+   Earlier the plan mentioned JWT + httpOnly cookie, but now the middleware extracts JWT from the Authorization header.
+   Clarify the exact auth approach:
+   - where the token is stored
+   - how POS login works
+   - how backoffice login works
+   - whether you use cookies or bearer tokens
+   - security implications of the chosen approach
+
+3. Before Step 2, show the actual Step 1 technical output, not just the summary.
+
+I want you to provide:
+- the real file tree
+- the actual Drizzle schema files
+- the migration setup / migration files
+- the actual auth middleware code
+- the actual auth routes
+- the actual FEFO service code
+- the seed script structure
+
+4. Confirm these technical guarantees explicitly:
+- all money, tax, weight, and quantity values use decimal/numeric-safe database types, not floats
+- sale completion + FEFO allocation + inventory movements + payments happen inside a single database transaction
+- inventory allocation is protected against concurrency issues / race conditions
+
+5. Explain how FEFO allocation behaves when:
+- multiple lots are needed for one line
+- expiration_date is null
+- stock is insufficient
+- two users sell the same product at nearly the same time
+
+Return:
+1. architecture clarification
+2. auth clarification
+3. actual Step 1 code artifacts
+4. transaction/concurrency strategy
+5. recommendation: keep current monorepo architecture or revert to the earlier Next.js-centered approach
+
+Do not start Step 2 yet.
