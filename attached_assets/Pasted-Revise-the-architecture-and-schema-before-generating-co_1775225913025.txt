@@ -1,0 +1,56 @@
+Revise the architecture and schema before generating code.
+
+Keep the overall stack and module structure, but make these schema corrections first:
+
+1. Replace the single lot_id on sale_lines with a proper many-to-many allocation model:
+   - create sale_line_lot_allocations
+   - fields: id, sale_line_id, lot_id, quantity, unit_cost_snapshot
+   Reason: one sale line may consume multiple lots under FEFO.
+
+2. Update payments so that mixed payments are not stored as method = "mixed".
+   Instead, create one payment row per actual payment method.
+   "Mixed" should be inferred when a sale has more than one payment row.
+
+3. Add real price list support in the schema:
+   - price_lists
+   - product_prices
+   Keep Wave 1 with only one active price list, but make the schema future-ready.
+
+4. Replace the simplistic tax_profile approach with a more extensible tax model.
+   Products and sale lines must support structured tax data for future CFDI integration.
+   Do not hardcode business tax assumptions into application logic.
+
+5. Add a minimal customers table and optional customer_id on sales.
+   Include fields such as name, phone, email, rfc, fiscal_regime, fiscal_zip_code.
+   Keep it optional in Wave 1 but ready for future invoicing and ecommerce.
+
+6. Store sale snapshots on sale_lines:
+   - product_name_snapshot
+   - sku_snapshot
+   - plu_snapshot
+   - unit_of_sale_snapshot
+   - tax_snapshot
+   - unit_price_snapshot
+   Historical sales must remain stable even if catalog data changes later.
+
+7. Prepare the data model for cut waste / trimming loss on weighable products.
+   Add either:
+   - cut_waste_qty on sale_lines
+   or
+   - a dedicated inventory movement strategy tied to weighable sales.
+
+8. Normalize POS stations:
+   - create pos_stations table
+   - use pos_station_id in cash_shifts
+
+9. Keep authentication simple and maintainable:
+   - password login for backoffice
+   - PIN login for POS
+   - role-based middleware
+   Avoid unnecessary auth complexity.
+
+Now return:
+1. revised architecture summary
+2. revised database schema
+3. explanation of the main design changes
+Do not generate application files yet.
