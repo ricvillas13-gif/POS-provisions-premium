@@ -1,0 +1,417 @@
+Build a production-oriented MVP for a gourmet retail POS system for a store that sells wine, cheese, charcuterie, accessories, and some simple prepared products.
+
+IMPORTANT:
+Do NOT build everything at once.
+In this phase, build ONLY Wave 1 / Phase 1.
+Focus on a clean architecture, maintainable code, consistent data model, and complete core workflows.
+Do not include placeholder enterprise fluff.
+Do not over-engineer.
+Do not add unnecessary external integrations unless explicitly requested below.
+
+## PROJECT GOAL
+Create the operational foundation of a POS and backoffice system for a gourmet store with:
+- counter sales
+- variable-weight product sales
+- lot and expiration control with FEFO
+- inventory movements
+- purchases and receiving
+- cash register opening/closing by shift
+- role-based access
+- basic reports
+
+## SCOPE FOR THIS WAVE ONLY
+
+### 1) AUTHENTICATION AND USERS
+Implement:
+- login screen
+- role-based access control
+- user roles:
+  - Admin
+  - Cashier / Seller
+  - Supervisor
+  - Warehouse Clerk
+  - Manager
+- support login via PIN for store/POS usage and password for admin/backoffice
+- audit log table for key actions:
+  - user
+  - action
+  - date/time
+  - device/session
+- opening and closing cash register must be tied to user and shift
+
+### 2) PRODUCT CATALOG
+Implement CRUD for products with category-specific attributes.
+
+Main categories:
+- Wines
+- Cheeses
+- Charcuterie
+- Accessories
+- Prepared Menu Items
+- Other
+
+Core product fields:
+- id
+- name
+- category
+- sku
+- plu
+- barcode
+- active
+- unit_of_sale
+- cost_price
+- sale_price
+- minimum_stock
+- tax_profile
+- notes
+- image_url (optional)
+- visible_online (field exists, but no ecommerce logic yet)
+
+Support coexistence of:
+- SKU
+- PLU
+- barcode
+
+Unit of sale examples:
+- piece
+- gram
+- kilogram
+- bottle
+- glass
+
+Add category-specific fields.
+
+For Wines:
+- winery
+- country
+- region
+- denomination
+- vintage_year
+- varietal
+- wine_type
+- alcohol_percentage
+- presentation
+- serving_temperature
+- tasting_notes
+- pairing_notes
+- price_per_glass (optional)
+
+For Cheeses:
+- origin
+- milk_type
+- rind_type
+- maturation
+- cheese_family
+- storage_conditions
+
+For Charcuterie:
+- origin
+- ingredients
+- allergens
+- storage_conditions
+
+For Prepared Menu Items:
+- description
+- visible_ingredients
+- availability_mode
+- recipe_id (optional)
+
+### 3) INVENTORY MODEL WITH LOTS AND FEFO
+Implement inventory with lot-level tracking.
+
+Requirements:
+- support inventory per product and per lot
+- each lot may include:
+  - lot_code
+  - expiration_date
+  - received_date
+  - quantity_received
+  - quantity_available
+  - unit_cost
+  - supplier_id
+- FEFO allocation rule:
+  - when selling or consuming inventory, oldest expiration date must be used first
+- show FEFO warnings in UI:
+  - near expiration configurable thresholds: 3 / 7 / 15 days
+- support stock minimum alerts per product
+- maintain inventory movement ledger
+
+Inventory movement types:
+- purchase_receipt
+- sale
+- adjustment
+- spoilage
+- shrinkage
+- internal_consumption
+- courtesy
+- count_reconciliation
+
+For adjustments require:
+- reason
+- notes
+- responsible_user
+
+### 4) PURCHASES AND RECEIVING
+Implement:
+- supplier catalog CRUD
+- purchase order creation
+- purchase order lines
+- receiving workflow
+- partial receiving
+- full receiving
+- when receiving inventory, require:
+  - lot
+  - expiration date
+  - received quantity
+  - cost
+- inventory must update only on receiving, not on PO creation
+- keep history by supplier
+
+Supplier fields:
+- business_name
+- tax_id
+- contact_name
+- email
+- phone
+- payment_terms
+- notes
+
+### 5) COUNTER POS / SALES
+Implement a touch-friendly POS screen.
+
+Features:
+- search product by:
+  - name
+  - barcode
+  - PLU
+  - SKU
+  - category
+- add product to cart
+- edit quantity
+- remove item
+- add note per line
+- line discount and global discount
+- discounts require supervisor authorization if above configurable threshold
+- support variable-weight sales for cheeses and charcuterie:
+  - manual weight entry
+  - support price by 100g or by kg
+  - support tare field
+- show unit price and calculated total clearly
+- support simple combos / bundled products with fixed price (basic version only)
+- pre-payment summary:
+  - subtotal
+  - discounts
+  - taxes
+  - total
+- payment methods for this wave:
+  - cash
+  - card (manual record only, no pinpad integration yet)
+  - transfer
+  - mixed payment
+- cash payment must calculate change
+- support courtesy / internal consumption with required reason and responsible user
+- if sale contains wine, require mandatory age confirmation checkbox before completing sale
+- support gift receipt flag (store in sale data; basic printable differentiation can be simple)
+- register tips field for on-site consumption compatibility, but do not build full table-service module yet
+
+IMPORTANT INVENTORY RULES:
+- sale completion must create stock movements
+- variable-weight items must deduct exact sold quantity
+- FEFO lot assignment must happen automatically
+
+### 6) CASH REGISTER / SHIFTS
+Implement:
+- cash opening by shift
+- opening amount
+- closing by shift
+- declared cash
+- totals by payment method
+- differences
+- comments
+- shift status: open / closed
+- only one open shift per POS station/user combination
+- no sales if no open shift exists
+
+### 7) BASIC REPORTING
+Implement at least these reports and dashboards:
+- sales by day / week / month / date range
+- sales by category
+- sales by product
+- sales by payment method
+- low stock products
+- near-expiration products
+- inventory valuation:
+  - at cost
+  - at sale price
+- cash shift summary
+- discount report
+- inventory movement history
+
+Exports:
+- CSV export at minimum
+- PDF export can be optional placeholder if time is limited
+
+### 8) GENERAL CONFIGURATION
+Implement admin settings for:
+- business information
+- logo
+- tax settings
+- enabled payment methods
+- FEFO alert thresholds
+- discount authorization threshold
+- multiple price lists data model ready, but only one active price list in this wave
+
+### 9) NON-FUNCTIONAL REQUIREMENTS
+Build with:
+- clean modular architecture
+- clear domain separation
+- reusable services
+- typed models
+- validation on both client and server
+- seed data for demo/testing
+- responsive UI for tablet and desktop
+- Spanish UI labels
+- code comments only where useful
+- avoid duplicated logic
+- avoid giant files
+
+### 10) SUGGESTED TECH STACK
+Use a stack that is easy to continue improving later.
+
+Preferred:
+- Next.js or React frontend
+- Node backend if needed
+- PostgreSQL with Prisma or equivalent ORM
+- Tailwind for UI
+- server actions or API routes as appropriate
+
+But the most important thing is:
+- strong data model
+- maintainable structure
+- consistent naming
+- ability to extend later to:
+  - table service
+  - recipes/BOM
+  - loyalty
+  - CFDI integration
+  - ecommerce sync
+
+### 11) DATABASE DESIGN EXPECTATIONS
+Design normalized tables for:
+- users
+- roles
+- permissions (optional simplified role-based permissions)
+- products
+- product_categories
+- product_variants or product_attributes if needed
+- suppliers
+- purchase_orders
+- purchase_order_lines
+- receipts
+- receipt_lines
+- inventory_lots
+- inventory_movements
+- cash_shifts
+- sales
+- sale_lines
+- payments
+- discounts
+- audit_logs
+- settings
+
+Make sure the schema supports:
+- lot-based inventory
+- FEFO deduction
+- variable-weight sale lines
+- future omnichannel extension
+
+### 12) UI PAGES / SCREENS TO BUILD
+Build these screens:
+- Login
+- POS
+- Product Catalog
+- Product Form
+- Suppliers
+- Purchase Orders
+- Receiving
+- Inventory
+- Inventory Movements
+- Cash Opening / Closing
+- Reports
+- Settings
+- User Management
+
+### 13) DEMO DATA
+Seed realistic demo data for:
+- wines with different vintages
+- cheeses sold by weight
+- charcuterie by weight
+- accessories by piece
+- a few suppliers
+- several lots with expiration dates
+- sample open and closed shifts
+- sample sales and inventory movements
+
+### 14) OUT OF SCOPE FOR THIS WAVE
+Do NOT implement yet:
+- ecommerce storefront
+- online checkout
+- Stripe
+- Click & Collect
+- delivery logistics
+- PAC / CFDI integration
+- SAT cancellation
+- kitchen display system
+- table management
+- full recipe/BOM deduction
+- loyalty points
+- gift cards
+- tasting events
+- WhatsApp/email messaging integrations
+- bank pinpad integration
+- multi-branch logic
+- offline synchronization
+- accounting API integration
+
+However, leave the architecture ready to support them later.
+
+### 15) DELIVERABLE FORMAT
+I want:
+1. full source code
+2. database schema
+3. seed script
+4. setup instructions
+5. architecture summary
+6. clear explanation of key modules
+7. list of assumptions
+8. list of future extension points
+9. runnable local version
+
+### 16) DEVELOPMENT METHOD
+Work in this order:
+1. define the domain model and database schema
+2. scaffold the project structure
+3. implement authentication and roles
+4. implement product catalog
+5. implement suppliers, purchase orders, and receiving
+6. implement inventory with lots and FEFO
+7. implement POS and checkout
+8. implement cash shifts
+9. implement reports
+10. polish the UI and validate workflows
+
+Before generating all files, first present:
+- proposed architecture
+- proposed database schema
+- module breakdown
+- assumptions
+
+Then generate the code in a structured way.
+
+## ADDITIONAL CONSTRAINTS
+- All end-user UI must be in Spanish.
+- Currency must be handled in MXN.
+- Dates and time behavior should be compatible with Mexico.
+- Code should use clear, maintainable, professional naming conventions.
+- Avoid mock enterprise features that are not explicitly requested.
+- Prioritize functional correctness and extensibility over visual gimmicks.
